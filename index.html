@@ -568,7 +568,7 @@ window.CraveiralCharts = (function(){
       <h1>Painel de Evolução Comercial</h1>
     </div>
     <div class="meta">
-      Fotografia gerada em 8 de dezembro de 2026<br>
+      Fotografia gerada em 9 de dezembro de 2026<br>
       Contexto de mercado: INE / Turismo de Portugal (TravelBI)
     </div>
   </header>
@@ -1120,13 +1120,20 @@ window.CraveiralCharts = (function(){
     <div class="section-head">
       <div>
         <h2>Evolução comercial — Craveiral</h2>
-        <p class="sub">Room nights, receita de quartos, ocupação, ADR e RevPAR por mês, 2026 vs. 2025. Fonte: relatórios do PMS guardados na Google Drive (ficheiro OTB mais recente, a mesma origem do Pick-up).</p>
+        <p class="sub">Room nights, receita de quartos, ocupação e ADR por mês, 2026 vs. 2025. Fonte: relatórios do PMS guardados na Google Drive (pasta "OTB e RELATÓRIOS DIÁRIOS" — ficheiro OTB mais recente, a mesma origem do Pick-up); os valores continuam editáveis aqui e ficam guardados para toda a equipa.</p>
       </div>
     </div>
 
-    <div class="chart-card">
-      <h3>Evolução mensal — 2026 vs. 2025</h3>
-      <p class="chart-sub">Fonte: OTB de 07.12.2026 — meses fechados com o valor final; dezembro com o que está em livro, comparado com a mesma data de 2025. Use os botões para trocar a métrica.</p>
+    <div id="comercial-empty" class="empty-state" hidden>
+      <strong>Ainda não há meses registados.</strong><br>Adicione o primeiro mês no formulário abaixo para começar a acompanhar a evolução.
+    </div>
+    <div id="comercial-unavailable" class="empty-state" hidden>
+      Esta vista não tem acesso de edição aos dados guardados. Abra o painel a partir da conversa em que foi publicado para editar.
+    </div>
+
+    <div id="comercial-chart-card" class="chart-card" hidden>
+      <h3>Evolução mensal</h3>
+      <p class="chart-sub">Fonte: OTB de 07.12.2026 — meses fechados com o valor final; dezembro com o que está em livro, comparado com a mesma data de 2025. Escolha a métrica (ver "Reservas antecipadas — 2027" para o ritmo do próximo ano).</p>
       <div class="metric-toggle" role="group" aria-label="Escolher métrica do gráfico de evolução comercial" data-toggle-for="comercial-chart">
         <button type="button" data-metric="receita" aria-pressed="true">Receita</button>
         <button type="button" data-metric="reservas" aria-pressed="false">Room Nights</button>
@@ -1134,42 +1141,30 @@ window.CraveiralCharts = (function(){
         <button type="button" data-metric="adr" aria-pressed="false">ADR</button>
         <button type="button" data-metric="revpar" aria-pressed="false">RevPAR</button>
       </div>
+      <div class="metric-toggle" role="group" aria-label="Escolher anos a comparar" id="comercial-year-toggle">
+        <button type="button" data-year="2025" aria-pressed="true">2025</button>
+        <button type="button" data-year="2026" aria-pressed="true">2026</button>
+      </div>
       <div id="comercial-chart"></div>
     </div>
-    <script>
-    (function(){
-      var categories = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-      var metrics = {"receita": {"label": "Receita", "suffix": "€", "hoje": [34737.0, 36531.0, 58853.0, 138549.0, 113288.0, 166893.0, 294733.0, 430294.0, 196306.0, 161884.0, 75665.0, 54301.0], "prior": [28450.0, 33430.0, 55335.0, 128106.0, 151052.0, 141417.0, 262725.0, 428605.0, 178231.0, 132979.0, 48457.0, 68777.0]}, "reservas": {"label": "Room Nights", "suffix": "", "hoje": [202, 308, 371, 647, 641, 590, 774, 974, 625, 633, 474, 248], "prior": [163, 207, 417, 591, 608, 584, 795, 1049, 684, 729, 356, 352]}, "ocupacaoPct": {"label": "Ocupação", "suffix": "%", "hoje": [17.1, 28.9, 31.5, 56.8, 54.4, 51.8, 65.7, 82.7, 54.8, 53.7, 41.6, 21.1], "prior": [13.8, 19.5, 35.4, 51.8, 51.6, 51.2, 67.5, 89.0, 60.0, 61.9, 31.2, 29.9]}, "adr": {"label": "ADR", "suffix": "€", "hoje": [171.97, 118.61, 158.63, 214.14, 176.74, 282.87, 380.79, 441.78, 314.09, 255.74, 159.63, 218.96], "prior": [174.54, 161.5, 132.7, 216.76, 248.44, 242.15, 330.47, 408.58, 260.57, 182.41, 136.12, 195.39]}, "revpar": {"label": "RevPAR", "suffix": "€", "hoje": [29.41, 34.28, 49.97, 121.63, 96.15, 146.53, 250.18, 365.35, 172.12, 137.33, 66.41, 46.2], "prior": [24.09, 31.49, 46.98, 112.28, 128.2, 123.98, 223.07, 363.64, 156.34, 112.91, 42.47, 58.42]}};
-      function fmt(suffix){ return function(v){ if (suffix==='€') return Math.round(v).toLocaleString('pt-PT')+'€'; if (suffix==='%') return v.toLocaleString('pt-PT',{minimumFractionDigits:1,maximumFractionDigits:1})+'%'; return Math.round(v).toLocaleString('pt-PT'); }; }
-      function render(key){ var m=metrics[key]; window.CraveiralCharts.lineChart(document.getElementById('comercial-chart'), {categories:categories, series:[{slot:1,label:'2026',values:m.hoje},{slot:2,label:'2025',values:m.prior}], formatValue:fmt(m.suffix), ariaLabel:'Evolução mensal de '+m.label+' do Craveiral, 2026 comparado com 2025'}); }
-      var toggle=document.querySelector('.metric-toggle[data-toggle-for="comercial-chart"]');
-      toggle.addEventListener('click', function(ev){ var btn=ev.target.closest('button'); if(!btn) return; toggle.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(b===btn)); }); render(btn.dataset.metric); });
-      render('receita');
-    })();
-    </script>
 
-    <div class="table-wrap">
+    <div id="comercial-table-block" class="table-wrap" hidden>
       <table class="data-table">
         <thead>
-          <tr><th>Mês</th><th>Room Nights (RN)</th><th>Receita quartos (€)</th><th>Ocupação (%)</th><th>ADR (€)</th><th>RevPAR (€)</th></tr>
+          <tr><th>Mês</th><th>Room Nights (RN)</th><th>Receita (€)</th><th>Ocupação (%)</th><th>ADR (€)</th><th>RevPAR (€)</th><th></th></tr>
         </thead>
-        <tbody>
-          <tr><td>Jan/26</td><td class="mono">202 <span class="footnote">(163)</span></td><td class="mono">34.737€ <span class="footnote">(28.450€)</span></td><td class="mono">17,1% <span class="footnote">(13,8%)</span></td><td class="mono">171,97€ <span class="footnote">(174,54€)</span></td><td class="mono">29,41€ <span class="footnote">(24,09€)</span></td></tr>
-          <tr><td>Fev/26</td><td class="mono">308 <span class="footnote">(207)</span></td><td class="mono">36.531€ <span class="footnote">(33.430€)</span></td><td class="mono">28,9% <span class="footnote">(19,5%)</span></td><td class="mono">118,61€ <span class="footnote">(161,50€)</span></td><td class="mono">34,28€ <span class="footnote">(31,49€)</span></td></tr>
-          <tr><td>Mar/26</td><td class="mono">371 <span class="footnote">(417)</span></td><td class="mono">58.853€ <span class="footnote">(55.335€)</span></td><td class="mono">31,5% <span class="footnote">(35,4%)</span></td><td class="mono">158,63€ <span class="footnote">(132,70€)</span></td><td class="mono">49,97€ <span class="footnote">(46,98€)</span></td></tr>
-          <tr><td>Abr/26</td><td class="mono">647 <span class="footnote">(591)</span></td><td class="mono">138.549€ <span class="footnote">(128.106€)</span></td><td class="mono">56,8% <span class="footnote">(51,8%)</span></td><td class="mono">214,14€ <span class="footnote">(216,76€)</span></td><td class="mono">121,63€ <span class="footnote">(112,28€)</span></td></tr>
-          <tr><td>Mai/26</td><td class="mono">641 <span class="footnote">(608)</span></td><td class="mono">113.288€ <span class="footnote">(151.052€)</span></td><td class="mono">54,4% <span class="footnote">(51,6%)</span></td><td class="mono">176,74€ <span class="footnote">(248,44€)</span></td><td class="mono">96,15€ <span class="footnote">(128,20€)</span></td></tr>
-          <tr><td>Jun/26</td><td class="mono">590 <span class="footnote">(584)</span></td><td class="mono">166.893€ <span class="footnote">(141.417€)</span></td><td class="mono">51,8% <span class="footnote">(51,2%)</span></td><td class="mono">282,87€ <span class="footnote">(242,15€)</span></td><td class="mono">146,53€ <span class="footnote">(123,98€)</span></td></tr>
-          <tr><td>Jul/26</td><td class="mono">774 <span class="footnote">(795)</span></td><td class="mono">294.733€ <span class="footnote">(262.725€)</span></td><td class="mono">65,7% <span class="footnote">(67,5%)</span></td><td class="mono">380,79€ <span class="footnote">(330,47€)</span></td><td class="mono">250,18€ <span class="footnote">(223,07€)</span></td></tr>
-          <tr><td>Ago/26</td><td class="mono">974 <span class="footnote">(1049)</span></td><td class="mono">430.294€ <span class="footnote">(428.605€)</span></td><td class="mono">82,7% <span class="footnote">(89,0%)</span></td><td class="mono">441,78€ <span class="footnote">(408,58€)</span></td><td class="mono">365,35€ <span class="footnote">(363,64€)</span></td></tr>
-          <tr><td>Set/26</td><td class="mono">625 <span class="footnote">(684)</span></td><td class="mono">196.306€ <span class="footnote">(178.231€)</span></td><td class="mono">54,8% <span class="footnote">(60,0%)</span></td><td class="mono">314,09€ <span class="footnote">(260,57€)</span></td><td class="mono">172,12€ <span class="footnote">(156,34€)</span></td></tr>
-          <tr><td>Out/26</td><td class="mono">633 <span class="footnote">(729)</span></td><td class="mono">161.884€ <span class="footnote">(132.979€)</span></td><td class="mono">53,7% <span class="footnote">(61,9%)</span></td><td class="mono">255,74€ <span class="footnote">(182,41€)</span></td><td class="mono">137,33€ <span class="footnote">(112,91€)</span></td></tr>
-          <tr><td>Nov/26</td><td class="mono">474 <span class="footnote">(356)</span></td><td class="mono">75.665€ <span class="footnote">(48.457€)</span></td><td class="mono">41,6% <span class="footnote">(31,2%)</span></td><td class="mono">159,63€ <span class="footnote">(136,12€)</span></td><td class="mono">66,41€ <span class="footnote">(42,47€)</span></td></tr>
-          <tr><td>Dez/26</td><td class="mono">248 <span class="footnote">(352)</span></td><td class="mono">54.301€ <span class="footnote">(68.777€)</span></td><td class="mono">21,1% <span class="footnote">(29,9%)</span></td><td class="mono">218,96€ <span class="footnote">(195,39€)</span></td><td class="mono">46,20€ <span class="footnote">(58,42€)</span></td></tr>
-        </tbody>
+        <tbody id="comercial-tbody"></tbody>
       </table>
     </div>
-    <p class="footnote">Valores entre parêntesis: mesmo mês de 2025 (meses fechados) ou mesma data de 2025 (dezembro). Fonte: relatório OTB do PMS na Google Drive (pasta "OTB e RELATÓRIOS DIÁRIOS", ficheiro de 07.12.2026).</p>
+
+    <form id="comercial-form" class="add-row-form">
+      <div class="field"><label for="c-mes">Mês</label><input type="month" id="c-mes" required></div>
+      <div class="field"><label for="c-reservas">Room Nights (RN)</label><input type="number" id="c-reservas" min="0" step="1" required></div>
+      <div class="field"><label for="c-receita">Receita (€)</label><input type="number" id="c-receita" min="0" step="0.01" required></div>
+      <div class="field"><label for="c-ocupacao">Ocupação (%)</label><input type="number" id="c-ocupacao" min="0" max="100" step="0.1" required></div>
+      <div class="field"><label for="c-adr">ADR (€)</label><input type="number" id="c-adr" min="0" step="0.01" required></div>
+      <div class="field"><button type="submit" class="btn btn-primary">Guardar mês</button></div>
+    </form>
   </section>
 
   <section id="regiao">
@@ -1270,29 +1265,29 @@ window.CraveiralCharts = (function(){
     <div class="section-head">
       <div>
         <h2>Reservas antecipadas — 2027</h2>
-        <p class="sub">Total de Room Nights e receita de quartos já em livro para o ano de 2027, a partir do relatório PMS "Histórico e Previsão 2027", recolhido diariamente da Drive. Ao contrário do Pick-up do ano corrente, não há um "ano anterior fechado" para comparar 2027 (é um ano ainda totalmente futuro); esta secção mostra sim o ritmo a que 2027 está a encher, dia a dia.</p>
+        <p class="sub">Total de Room Nights e receita de quartos já em livro para o ano de 2027, a partir do relatório PMS "Histórico e Previsão 2027", recolhido diariamente da Drive — substitui a antiga fonte Climber, descontinuada. Ao contrário do Pick-up do ano corrente, não há um "ano anterior fechado" para comparar 2027 (é um ano ainda totalmente futuro); esta secção mostra sim o ritmo a que 2027 está a encher, dia a dia.</p>
       </div>
     </div>
 
     <div class="kpi-grid">
       <div class="kpi-tile">
         <span class="kpi-label">Room Nights em livro para 2027</span>
-        <span class="kpi-value mono">1.339</span>
-        <span class="kpi-note">Leitura de 08/12/2026 · desde 05/10/2026: +153</span>
+        <span class="kpi-value mono">1.344</span>
+        <span class="kpi-note">Leitura de 09/12/2026 · desde 05/10/2026: +158</span>
       </div>
       <div class="kpi-tile">
         <span class="kpi-label">Receita Quartos em livro para 2027</span>
-        <span class="kpi-value mono">264.022€</span>
-        <span class="kpi-note">desde 05/10/2026: +35.598€</span>
+        <span class="kpi-value mono">265.724€</span>
+        <span class="kpi-note">desde 05/10/2026: +37.300€</span>
       </div>
       <div class="kpi-tile">
         <span class="kpi-label">ADR médio em livro</span>
-        <span class="kpi-value mono">197,18€</span>
+        <span class="kpi-value mono">197,71€</span>
         <span class="kpi-note">Receita Quartos / Room Nights, ano completo 2027</span>
       </div>
       <div class="kpi-tile">
         <span class="kpi-label">Leituras recolhidas</span>
-        <span class="kpi-value mono">59</span>
+        <span class="kpi-value mono">60</span>
         <span class="kpi-note">Histórico diário desde 05/10/2026</span>
       </div>
     </div>
@@ -1304,7 +1299,7 @@ window.CraveiralCharts = (function(){
     </div>
     <script>
     (function(){
-      var data = {"categories": ["05/10/2026", "06/10/2026", "07/10/2026", "08/10/2026", "09/10/2026", "10/10/2026", "11/10/2026", "12/10/2026", "13/10/2026", "15/10/2026", "16/10/2026", "17/10/2026", "18/10/2026", "19/10/2026", "21/10/2026", "22/10/2026", "23/10/2026", "24/10/2026", "25/10/2026", "26/10/2026", "27/10/2026", "28/10/2026", "29/10/2026", "30/10/2026", "31/10/2026", "01/11/2026", "02/11/2026", "04/11/2026", "05/11/2026", "06/11/2026", "07/11/2026", "08/11/2026", "09/11/2026", "10/11/2026", "11/11/2026", "12/11/2026", "13/11/2026", "14/11/2026", "15/11/2026", "16/11/2026", "17/11/2026", "18/11/2026", "19/11/2026", "20/11/2026", "21/11/2026", "22/11/2026", "23/11/2026", "24/11/2026", "25/11/2026", "26/11/2026", "27/11/2026", "28/11/2026", "29/11/2026", "30/11/2026", "02/12/2026", "03/12/2026", "06/12/2026", "07/12/2026", "08/12/2026"], "series": [{"slot": 1, "label": "Room Nights em livro (2027)", "values": [1186, 1186, 1186, 1186, 1228, 1228, 1228, 1228, 1228, 1186, 1186, 1186, 1186, 1187, 1202, 1210, 1210, 1210, 1210, 1210, 1214, 1212, 1212, 1212, 1212, 1212, 1212, 1219, 1219, 1219, 1220, 1220, 1226, 1230, 1196, 1198, 1203, 1203, 1205, 1207, 1217, 1217, 1227, 1227, 1227, 1227, 1236, 1236, 1243, 1248, 1248, 1261, 1267, 1284, 1301, 1320, 1333, 1335, 1339]}]};
+      var data = {"categories": ["05/10/2026", "06/10/2026", "07/10/2026", "08/10/2026", "09/10/2026", "10/10/2026", "11/10/2026", "12/10/2026", "13/10/2026", "15/10/2026", "16/10/2026", "17/10/2026", "18/10/2026", "19/10/2026", "21/10/2026", "22/10/2026", "23/10/2026", "24/10/2026", "25/10/2026", "26/10/2026", "27/10/2026", "28/10/2026", "29/10/2026", "30/10/2026", "31/10/2026", "01/11/2026", "02/11/2026", "04/11/2026", "05/11/2026", "06/11/2026", "07/11/2026", "08/11/2026", "09/11/2026", "10/11/2026", "11/11/2026", "12/11/2026", "13/11/2026", "14/11/2026", "15/11/2026", "16/11/2026", "17/11/2026", "18/11/2026", "19/11/2026", "20/11/2026", "21/11/2026", "22/11/2026", "23/11/2026", "24/11/2026", "25/11/2026", "26/11/2026", "27/11/2026", "28/11/2026", "29/11/2026", "30/11/2026", "02/12/2026", "03/12/2026", "06/12/2026", "07/12/2026", "08/12/2026", "09/12/2026"], "series": [{"slot": 1, "label": "Room Nights em livro (2027)", "values": [1186, 1186, 1186, 1186, 1228, 1228, 1228, 1228, 1228, 1186, 1186, 1186, 1186, 1187, 1202, 1210, 1210, 1210, 1210, 1210, 1214, 1212, 1212, 1212, 1212, 1212, 1212, 1219, 1219, 1219, 1220, 1220, 1226, 1230, 1196, 1198, 1203, 1203, 1205, 1207, 1217, 1217, 1227, 1227, 1227, 1227, 1236, 1236, 1243, 1248, 1248, 1261, 1267, 1284, 1301, 1320, 1333, 1335, 1339, 1344]}]};
       function fmt(v){ return Math.round(v).toLocaleString('pt-PT') + ' RN'; }
       window.CraveiralCharts.lineChart(document.getElementById('reservas2027-chart'), {
         categories: data.categories,
@@ -1321,59 +1316,52 @@ window.CraveiralCharts = (function(){
           <tr><th>Leitura</th><th>Room Nights (2027)</th><th>Receita Quartos (2027)</th><th>ADR</th></tr>
         </thead>
         <tbody>
-          <tr><td>08/12/2026</td><td class="mono">1.339</td><td class="mono">264.022€</td><td class="mono">197,18€</td></tr><tr><td>07/12/2026</td><td class="mono">1.335</td><td class="mono">261.886€</td><td class="mono">196,17€</td></tr><tr><td>06/12/2026</td><td class="mono">1.333</td><td class="mono">260.669€</td><td class="mono">195,55€</td></tr><tr><td>03/12/2026</td><td class="mono">1.320</td><td class="mono">257.744€</td><td class="mono">195,26€</td></tr><tr><td>02/12/2026</td><td class="mono">1.301</td><td class="mono">249.921€</td><td class="mono">192,10€</td></tr><tr><td>30/11/2026</td><td class="mono">1.284</td><td class="mono">243.281€</td><td class="mono">189,47€</td></tr><tr><td>29/11/2026</td><td class="mono">1.267</td><td class="mono">236.537€</td><td class="mono">186,69€</td></tr><tr><td>28/11/2026</td><td class="mono">1.261</td><td class="mono">234.601€</td><td class="mono">186,04€</td></tr><tr><td>27/11/2026</td><td class="mono">1.248</td><td class="mono">228.634€</td><td class="mono">183,20€</td></tr><tr><td>26/11/2026</td><td class="mono">1.248</td><td class="mono">228.634€</td><td class="mono">183,20€</td></tr><tr><td>25/11/2026</td><td class="mono">1.243</td><td class="mono">226.732€</td><td class="mono">182,41€</td></tr><tr><td>24/11/2026</td><td class="mono">1.236</td><td class="mono">226.732€</td><td class="mono">183,44€</td></tr><tr><td>23/11/2026</td><td class="mono">1.236</td><td class="mono">226.732€</td><td class="mono">183,44€</td></tr><tr><td>22/11/2026</td><td class="mono">1.227</td><td class="mono">222.750€</td><td class="mono">181,54€</td></tr>
+          <tr><td>09/12/2026</td><td class="mono">1.344</td><td class="mono">265.724€</td><td class="mono">197,71€</td></tr><tr><td>08/12/2026</td><td class="mono">1.339</td><td class="mono">264.022€</td><td class="mono">197,18€</td></tr><tr><td>07/12/2026</td><td class="mono">1.335</td><td class="mono">261.886€</td><td class="mono">196,17€</td></tr><tr><td>06/12/2026</td><td class="mono">1.333</td><td class="mono">260.669€</td><td class="mono">195,55€</td></tr><tr><td>03/12/2026</td><td class="mono">1.320</td><td class="mono">257.744€</td><td class="mono">195,26€</td></tr><tr><td>02/12/2026</td><td class="mono">1.301</td><td class="mono">249.921€</td><td class="mono">192,10€</td></tr><tr><td>30/11/2026</td><td class="mono">1.284</td><td class="mono">243.281€</td><td class="mono">189,47€</td></tr><tr><td>29/11/2026</td><td class="mono">1.267</td><td class="mono">236.537€</td><td class="mono">186,69€</td></tr><tr><td>28/11/2026</td><td class="mono">1.261</td><td class="mono">234.601€</td><td class="mono">186,04€</td></tr><tr><td>27/11/2026</td><td class="mono">1.248</td><td class="mono">228.634€</td><td class="mono">183,20€</td></tr><tr><td>26/11/2026</td><td class="mono">1.248</td><td class="mono">228.634€</td><td class="mono">183,20€</td></tr><tr><td>25/11/2026</td><td class="mono">1.243</td><td class="mono">226.732€</td><td class="mono">182,41€</td></tr><tr><td>24/11/2026</td><td class="mono">1.236</td><td class="mono">226.732€</td><td class="mono">183,44€</td></tr><tr><td>23/11/2026</td><td class="mono">1.236</td><td class="mono">226.732€</td><td class="mono">183,44€</td></tr>
         </tbody>
       </table>
     </div>
 
-    <p class="footnote">Fonte: relatório "150. Histórico e Previsão" do PMS do Craveiral, filtrado para 01-jan-2027 a 31-dez-2027, recolhido diariamente do Google Drive (pasta "RELATÓRIOS DIÁRIOS"). Histórico disponível desde 05/10/2026 (59 leituras). Esta secção é atualizada automaticamente todos os dias.</p>
+    <p class="footnote">Fonte: relatório "150. Histórico e Previsão" do PMS do Craveiral, filtrado para 01-jan-2027 a 31-dez-2027, recolhido diariamente do Google Drive (pasta "RELATÓRIOS DIÁRIOS"). Histórico disponível desde 05/10/2026 (60 leituras). Esta secção é atualizada automaticamente todos os dias.</p>
   </section>
 
   <section id="competition">
     <div class="section-head">
       <div>
         <h2>Competition set</h2>
-        <p class="sub">Alojamentos comparáveis na região. Tarifas da recolha de 30/11/2026 (ver detalhe em cada nota), 1 noite / 2 pax, recolhidas diretamente no site oficial e no Booking.com de cada alojamento.</p>
+        <p class="sub">Alojamentos comparáveis na região. Tarifas recolhidas diretamente no site oficial e no Booking.com de cada alojamento (1 noite, 2 adultos, 3 datas de referência por época — baixa/média/alta).</p>
       </div>
     </div>
 
-    <div class="chart-card">
+    <div id="competition-empty" class="empty-state" hidden>
+      <strong>Ainda sem alojamentos no competition set.</strong><br>Adicione abaixo os alojamentos a acompanhar, com a tarifa do site oficial e/ou do Booking.com mais recentes.
+    </div>
+    <div id="competition-unavailable" class="empty-state" hidden>
+      Esta vista não tem acesso de edição aos dados guardados. Abra o painel a partir da conversa em que foi publicado para editar.
+    </div>
+
+    <div id="competition-chart-card" class="chart-card" hidden>
       <h3>ADR por alojamento</h3>
-      <p class="chart-sub">Menor tarifa publicada por alojamento (site oficial ou Booking.com, a que for mais barata); alojamentos sem nenhuma tarifa disponível não aparecem no gráfico.</p>
+      <p class="chart-sub">Menor tarifa publicada por alojamento, entre as 3 datas de referência por época e as duas fontes (site oficial ou Booking.com); alojamentos sem nenhuma tarifa disponível não aparecem no gráfico.</p>
       <div id="competition-chart"></div>
     </div>
-    <script>
-    (function(){
-      window.CraveiralCharts.barChart(document.getElementById('competition-chart'), {
-        items: [{"label": "Sublime Comporta", "value": 1221}, {"label": "São Lourenço do Barrocal", "value": 788}, {"label": "Areias do Seixo Villas", "value": 413}, {"label": "Spatia Comporta, a Member of Design Hotels", "value": 402}, {"label": "Herdade da Malhadinha Nova - Relais & Châteaux", "value": 400}, {"label": "Quinta Da Comporta - Wellness Boutique Resort", "value": 293}, {"label": "Rio do Prado", "value": 163}, {"label": "Herdade da Matinha Country House & Restaurant", "value": 151}],
-        formatValue: function(v){ return Math.round(v).toLocaleString('pt-PT') + '€'; },
-        ariaLabel: 'ADR por alojamento do competition set (menor tarifa entre site oficial e Booking.com)',
-        labelWidth: 210
-      });
-    })();
-    </script>
 
-    <div class="table-wrap">
+    <div id="competition-table-block" class="table-wrap" hidden>
       <table class="data-table">
         <thead>
-          <tr><th>Alojamento</th><th>Site oficial (€)</th><th>Booking.com (€)</th><th>Notas</th></tr>
+          <tr><th>Alojamento</th><th>Site oficial (€)</th><th>Booking.com (€)</th><th>Notas</th><th></th></tr>
         </thead>
-        <tbody>
-<tr><td>Areias do Seixo Villas</td><td class="mono"><span class="empty-note" title="Tarifa não publicada (ou não encontrada) no site oficial.">—<sup>*</sup></span></td><td class="mono">413€</td><td>195 km · Booking.com (1 noite/2 pax, Quarto Duplo): baixa (15/01) 413€ · média (15/05) 523€ · alta (15/08) 655€ — valores idênticos à ronda anterior. Site oficial não publica tarifário. Verificado 30/11/2026.</td></tr>
-<tr><td>Herdade Do Touril</td><td class="mono"><span class="empty-note" title="Sem tarifa: alojamento esgotado no dia consultado (ver Notas).">—<sup>*</sup></span></td><td class="mono"><span class="empty-note" title="Sem tarifa: alojamento esgotado no dia consultado (ver Notas).">—<sup>*</sup></span></td><td>13 km · Booking.com: esgotado nas 3 datas de referência, reverificado nesta ronda (30/11/2026). Site oficial: não acessível nesta ronda (motor de reservas pediu permissão de navegação adicional que não foi possível conceder); mesma política estrutural das rondas anteriores, site oficial last verified 13/11/2026.</td></tr>
-<tr><td>Herdade da Malhadinha Nova - Relais &amp; Châteaux</td><td class="mono">400€</td><td class="mono"><span class="empty-note" title="Sem tarifa: alojamento esgotado no dia consultado (ver Notas).">—<sup>*</sup></span></td><td>71 km · Só vende via site próprio — esgotado no Booking.com (reverificado nas 3 datas de referência via pesquisa). Site oficial (tarifário fixo por época, Quarto Duplo, mín. 2 noites): mid season 400€ · high season 500€ — valores idênticos à ronda anterior; época baixa continua não publicada. Verificado 30/11/2026.</td></tr>
-<tr><td>Herdade da Matinha Country House &amp; Restaurant</td><td class="mono"><span class="empty-note" title="Tarifa não publicada (ou não encontrada) no site oficial.">—<sup>*</sup></span></td><td class="mono">151€</td><td>36 km · Booking.com (1 noite/2 pax): baixa (15/01) 151€, Quarto Duplo com Terraço — igual à ronda anterior · média (15/05) 167€, Quarto Duplo (tarifa não reembolsável) — igual à ronda anterior · alta (15/08) exige estadia mínima de 3 noites — não comparável a 1 noite. Site oficial não publica tarifário. Verificado 30/11/2026.</td></tr>
-<tr><td>Herdade do Amarelo Nature &amp; Spa</td><td class="mono"><span class="empty-note" title="Tarifa não publicada (ou não encontrada) no site oficial.">—<sup>*</sup></span></td><td class="mono"><span class="empty-note" title="Tarifa não disponível no Booking.com no dia consultado.">—<sup>*</sup></span></td><td>25 km · Continua sem vender via Booking.com (reconfirmado nesta ronda — pesquisa por nome não devolve o alojamento). Site oficial: não acessível nesta ronda (o motor de reservas pediu permissão de navegação adicional que não foi possível conceder nesta automação); mantém-se o mesmo padrão estrutural das rondas anteriores (estadia mínima de 2 noites ao fim de semana bloqueia reserva de 1 noite nas 3 datas de referência). Verificado (Booking) 30/11/2026; site oficial last verified 20/11/2026.</td></tr>
-<tr><td>Praia do Canal Nature Retreat - SLH</td><td class="mono"><span class="empty-note" title="Sem tarifa: alojamento esgotado no dia consultado (ver Notas).">—<sup>*</sup></span></td><td class="mono"><span class="empty-note" title="Sem tarifa: alojamento esgotado no dia consultado (ver Notas).">—<sup>*</sup></span></td><td>29 km · Booking.com (1 noite/2 pax): baixa e média esgotado (reverificadas) · alta (15/08) SEM disponibilidade para estadia de 1 noite nesta ronda — mudança face à ronda anterior (que tinha 569€, Quarto Duplo Premium com Varanda e Vista Parque, disponível). O motor só mostra pacotes de 2+ noites a partir de 1.222€ (≈611€/noite) nas datas próximas de 15/08. Site oficial não publica tarifário. Verificado 30/11/2026.</td></tr>
-<tr><td>Quinta Da Comporta - Wellness Boutique Resort</td><td class="mono"><span class="empty-note" title="Sem tarifa: alojamento esgotado no dia consultado (ver Notas).">—<sup>*</sup></span></td><td class="mono">293€</td><td>Booking.com (1 noite/2 pax): baixa (15/01) 273€, Quarto Deluxe, tarifa não reembolsável — desceu de 293€ na ronda anterior (desconto maior aplicado) · média esgotado · alta (15/08) esgotado (reverificadas as 3 datas). Site oficial não publica tarifário. Verificado 30/11/2026.</td></tr>
-<tr><td>Rio do Prado</td><td class="mono"><span class="empty-note" title="Sem tarifa: alojamento esgotado no dia consultado (ver Notas).">—<sup>*</sup></span></td><td class="mono">163€</td><td>216 km · Booking.com (1 noite/2 pax): baixa (15/01) 163€ (Suite King Superior, não reembolsável) · média esgotado (reverificada) · alta (15/08) 200€ (Suite Superior, não reembolsável) — valores idênticos à ronda anterior. Site oficial não publica tarifário. Verificado 30/11/2026.</td></tr>
-<tr><td>Spatia Comporta, a Member of Design Hotels</td><td class="mono"><span class="empty-note" title="Sem tarifa: alojamento esgotado no dia consultado (ver Notas).">—<sup>*</sup></span></td><td class="mono">402€</td><td>87 km · Booking.com (1 noite/2 pax): baixa e alta esgotado (reverificadas) · média (15/05) 402€, Quarto Deluxe com Pátio Exterior, tarifa não reembolsável — valor idêntico à ronda anterior. Site oficial não publica tarifário. Verificado 30/11/2026.</td></tr>
-<tr><td>Sublime Comporta</td><td class="mono"><span class="empty-note" title="Sem tarifa: alojamento esgotado no dia consultado (ver Notas).">—<sup>*</sup></span></td><td class="mono">1.221€</td><td>88 km · Booking.com (1 noite/2 pax): baixa e média esgotado (reverificadas) · alta (15/08) 1221€, Villa Room Standard - Terracota Wing — valor idêntico à ronda anterior. Site oficial não publica tarifário de quarto base. Verificado 30/11/2026.</td></tr>
-<tr><td>São Lourenço do Barrocal</td><td class="mono"><span class="empty-note" title="Sem tarifa: alojamento esgotado no dia consultado (ver Notas).">—<sup>*</sup></span></td><td class="mono">788€</td><td>153 km · Booking.com (1 noite/2 pax): baixa esgotado (reverificada) · média esgotado (reverificada) · alta (15/08) 788€, Quarto Duplo ou Twin - Adega — valores idênticos à ronda anterior. Site oficial não publica tarifário. Verificado 30/11/2026.</td></tr>
-        </tbody>
+        <tbody id="competition-tbody"></tbody>
       </table>
-      <p class="footnote table-legend">* Passe o cursor sobre o valor para ver o motivo. Tarifas de 1 noite, 2 adultos, recolhidas diretamente no site oficial e no Booking.com de cada alojamento para a mesma data de referência (ver Notas em cada linha); quando o site oficial publica apenas um tarifário indicativo ("desde X€"), isso fica assinalado na nota.</p>
+      <p class="footnote table-legend">* Passe o cursor sobre o valor para ver o motivo. Tarifas de 1 noite, 2 adultos, recolhidas diretamente no site oficial e no Booking.com de cada alojamento, em 3 datas de referência por época (baixa/média/alta — ver detalhe em cada nota); quando esgotado, sem listagem no Booking.com, ou com estadia mínima superior a 1 noite, isso fica assinalado na nota.</p>
     </div>
+
+    <form id="competition-form" class="add-row-form">
+      <div class="field"><label for="p-nome">Alojamento</label><input type="text" id="p-nome" required></div>
+      <div class="field"><label for="p-adr-site">Site oficial (€)</label><input type="number" id="p-adr-site" min="0" step="0.01"></div>
+      <div class="field"><label for="p-adr-booking">Booking.com (€)</label><input type="number" id="p-adr-booking" min="0" step="0.01"></div>
+      <div class="field"><label for="p-notas">Notas</label><input type="text" id="p-notas"></div>
+      <div class="field"><button type="submit" class="btn btn-primary">Adicionar</button></div>
+    </form>
   </section>
 
 
@@ -1388,33 +1376,33 @@ window.CraveiralCharts = (function(){
     <div class="kpi-grid">
       <div class="kpi-tile">
         <span class="kpi-label">Room Nights no ano (2026)</span>
-        <span class="kpi-value mono">6.488</span>
-        <span class="kpi-note">2025 (fechado): 6.553 · Δ -65</span>
+        <span class="kpi-value mono">6.489</span>
+        <span class="kpi-note">2025 (fechado): 6.553 · Δ -64</span>
       </div>
       <div class="kpi-tile">
         <span class="kpi-label">Receita no ano (2026)</span>
-        <span class="kpi-value mono">1.762.386€</span>
-        <span class="kpi-note">2025 (fechado): 1.669.945€ · Δ +92.442€</span>
+        <span class="kpi-value mono">1.763.067€</span>
+        <span class="kpi-note">2025 (fechado): 1.669.945€ · Δ +93.122€</span>
       </div>
       <div class="kpi-tile">
         <span class="kpi-label">ADR médio no ano</span>
-        <span class="kpi-value mono">271,64€</span>
+        <span class="kpi-value mono">271,70€</span>
         <span class="kpi-note">2025 (fechado): 254,84€</span>
       </div>
       <div class="kpi-tile">
         <span class="kpi-label">Pick-up desde ontem</span>
-        <span class="kpi-value mono">+3 <span style="font-size:0.95rem;font-weight:500;">RN</span></span>
-        <span class="kpi-note">+954€ de receita adicionada</span>
+        <span class="kpi-value mono">+1 <span style="font-size:0.95rem;font-weight:500;">RN</span></span>
+        <span class="kpi-note">+680€ de receita adicionada</span>
       </div>
       <div class="kpi-tile">
         <span class="kpi-label">Vs. 2025 (ano fechado)</span>
-        <span class="kpi-value mono">-65 <span style="font-size:0.95rem;font-weight:500;">RN</span></span>
-        <span class="kpi-note">+92.442€ de receita</span>
+        <span class="kpi-value mono">-64 <span style="font-size:0.95rem;font-weight:500;">RN</span></span>
+        <span class="kpi-note">+93.122€ de receita</span>
       </div>
       <div class="kpi-tile">
         <span class="kpi-label">Vs. mesmo dia do ano passado</span>
-        <span class="kpi-value mono">-49 <span style="font-size:0.95rem;font-weight:500;">RN</span></span>
-        <span class="kpi-note">+104.320€ de receita · leitura de 08/12/2025</span>
+        <span class="kpi-value mono">-35 <span style="font-size:0.95rem;font-weight:500;">RN</span></span>
+        <span class="kpi-note">+107.289€ de receita · leitura de 09/12/2025</span>
       </div>
     </div>
 
@@ -1435,7 +1423,7 @@ window.CraveiralCharts = (function(){
     </div>
     <script>
     (function(){
-      var data = {"granularities": {"monthly": {"categories": ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"], "metrics": {"rn": {"label": "Room Nights", "suffix": "", "hoje": [202, 308, 371, 647, 641, 590, 774, 974, 625, 633, 474, 249], "prior": [163, 207, 417, 591, 608, 584, 795, 1049, 684, 729, 356, 370]}, "receita": {"label": "Receita", "suffix": "€", "hoje": [34737, 36531, 58853, 138549, 113288, 166893, 294733, 430294, 196306, 161884, 75665, 54654], "prior": [28450, 33429, 55335, 128106, 151052, 141417, 262725, 428605, 178231, 132979, 48457, 81160]}, "pct": {"label": "Ocupação", "suffix": "%", "hoje": [18.1, 30.4, 31.7, 57.6, 54.8, 53.1, 65.9, 83.7, 55.6, 55.0, 45.7, 21.3], "prior": [15.7, 20.4, 37.7, 55.0, 52.1, 51.8, 68.6, 89.5, 60.8, 62.2, 31.5, 34.9]}}}, "weekly": {"categories": ["S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S12", "S13", "S14", "S15", "S16", "S17", "S18", "S19", "S20", "S21", "S22", "S23", "S24", "S25", "S26", "S27", "S28", "S29", "S30", "S31", "S32", "S33", "S34", "S35", "S36", "S37", "S38", "S39", "S40", "S41", "S42", "S43", "S44", "S45", "S46", "S47", "S48", "S49", "S50", "S51", "S52", "S53"], "metrics": {"rn": {"label": "Room Nights", "suffix": "", "hoje": [61, 29, 28, 47, 48, 63, 65, 96, 78, 56, 101, 69, 88, 224, 185, 74, 130, 172, 155, 123, 157, 120, 163, 148, 88, 171, 103, 154, 161, 223, 219, 245, 247, 248, 158, 147, 173, 130, 151, 147, 201, 135, 103, 95, 92, 57, 187, 115, 61, 41, 31, 34, 91], "prior": [70, 40, 19, 16, 30, 54, 60, 48, 55, 134, 95, 115, 42, 83, 94, 167, 195, 151, 120, 111, 124, 163, 84, 171, 158, 147, 89, 153, 189, 235, 219, 260, 253, 249, 206, 222, 143, 170, 129, 116, 181, 188, 179, 127, 104, 50, 69, 72, 92, 76, 19, 95, 122]}, "receita": {"label": "Receita", "suffix": "€", "hoje": [16247, 1976, 4682, 5774, 7330, 4074, 10365, 13176, 8130, 7348, 11541, 11397, 15588, 55101, 43687, 14505, 21169, 35212, 23484, 27858, 20195, 23121, 45324, 37663, 21554, 57326, 35726, 50448, 62408, 85664, 94174, 104839, 111585, 106045, 73919, 53763, 58819, 36294, 45036, 33506, 60808, 30324, 25512, 21257, 18863, 11646, 30270, 11487, 7336, 5602, 4471, 7866, 30894], "prior": [15488, 7067, 2197, 1583, 4135, 8023, 8881, 7793, 11832, 25878, 8084, 7044, 7988, 10919, 16790, 44392, 44146, 38045, 23033, 40087, 40704, 22261, 21327, 37801, 37964, 38118, 23112, 46193, 59575, 84858, 83096, 113825, 102602, 95832, 81963, 65496, 37888, 41825, 32614, 20196, 30774, 33425, 35830, 23231, 9523, 7203, 9979, 14812, 12271, 12730, 3230, 21362, 34919]}, "pct": {"label": "Ocupação", "suffix": "%", "hoje": [43.8, 10.9, 10.5, 19.2, 19.0, 25.0, 24.9, 38.1, 31.3, 21.1, 38.6, 26.0, 33.1, 84.5, 72.8, 28.2, 48.9, 64.7, 58.3, 47.0, 60.1, 45.1, 61.3, 55.6, 36.9, 66.1, 38.9, 57.9, 60.9, 83.8, 84.3, 92.8, 92.9, 93.9, 60.7, 56.8, 65.5, 49.7, 57.5, 55.9, 76.0, 55.1, 38.7, 37.1, 41.0, 22.8, 76.3, 46.0, 23.1, 15.8, 11.7, 12.8, 59.9], "prior": [59.1, 15.4, 7.3, 6.2, 11.9, 21.8, 23.9, 18.4, 21.6, 56.1, 37.8, 44.2, 16.1, 34.8, 37.8, 67.4, 76.5, 57.7, 45.9, 41.7, 46.6, 61.6, 31.9, 65.6, 59.4, 55.9, 34.5, 59.4, 71.4, 89.7, 83.6, 98.1, 95.9, 93.6, 77.4, 83.5, 56.9, 64.0, 48.5, 45.1, 68.0, 70.7, 67.3, 47.7, 39.1, 18.8, 25.9, 27.5, 35.8, 28.9, 20.8, 35.7, 82.0]}}}, "daily": {"categories": ["08/11", "09/11", "10/11", "11/11", "12/11", "13/11", "14/11", "15/11", "16/11", "17/11", "18/11", "19/11", "20/11", "21/11", "22/11", "23/11", "24/11", "25/11", "26/11", "27/11", "28/11", "29/11", "30/11", "01/12", "02/12", "03/12", "04/12", "05/12", "06/12", "07/12", "08/12", "09/12", "10/12", "11/12", "12/12", "13/12", "14/12", "15/12", "16/12", "17/12", "18/12", "19/12", "20/12", "21/12", "22/12", "23/12", "24/12", "25/12", "26/12", "27/12", "28/12", "29/12", "30/12", "31/12"], "metrics": {"rn": {"label": "Room Nights", "suffix": "", "hoje": [7, 8, 6, 10, 5, 7, 8, 13, 25, 34, 32, 32, 27, 21, 16, 16, 19, 18, 20, 12, 18, 12, 9, 1, 2, 3, 13, 18, 15, 14, 5, 4, 3, 4, 7, 4, 4, 11, 1, 0, 4, 5, 6, 5, 1, 0, 10, 4, 6, 8, 21, 19, 24, 27], "prior": [28, 10, 3, 3, 4, 4, 8, 18, 5, 5, 7, 10, 11, 15, 16, 6, 5, 6, 4, 3, 10, 38, 34, 4, 4, 6, 3, 10, 31, 29, 7, 4, 3, 2, 15, 16, 1, 4, 3, 2, 1, 2, 6, 6, 4, 6, 13, 14, 22, 30, 25, 28, 34, 35]}, "receita": {"label": "Receita", "suffix": "€", "hoje": [1207, 1709, 1096, 1896, 914, 1427, 1537, 3067, 6173, 6010, 6633, 6315, 3273, 1478, 388, 245, 570, 560, 1148, 2174, 3855, 2936, 1515, 58, 114, 41, 1213, 2136, 2259, 2380, 417, 254, 254, 806, 1094, 396, 396, 1617, 0, 0, 483, 962, 1013, 991, 227, 0, 2628, 1070, 1401, 1549, 5169, 6105, 9451, 10168], "prior": [3259, 1517, 320, 484, 229, 603, 1514, 2536, 1080, 241, 797, 392, 1340, 3278, 2849, 1571, 1729, 1385, -79, 0, 2278, 7927, 3353, 338, 338, 283, 326, 1408, 6225, 4023, 767, 3609, 351, 329, 1582, 2069, 71, 357, 2196, 0, 0, 0, 606, 954, 2055, 1387, 3054, 3297, 4475, 6139, 5229, 7950, 10484, 11255]}, "pct": {"label": "Ocupação", "suffix": "%", "hoje": [18.9, 21.6, 15.8, 26.3, 14.7, 20.6, 23.5, 37.1, 71.4, 97.1, 91.4, 91.4, 77.1, 60.0, 45.7, 45.7, 54.3, 51.4, 57.1, 34.3, 47.4, 31.6, 23.7, 2.6, 5.3, 7.9, 34.2, 47.4, 40.5, 37.8, 13.5, 10.8, 8.1, 10.8, 18.9, 10.8, 10.8, 28.9, 2.6, 0.0, 10.5, 13.2, 15.8, 13.2, 2.6, 0.0, 26.3, 10.5, 15.8, 21.1, 55.3, 50.0, 63.2, 71.0], "prior": [73.7, 26.3, 7.9, 7.9, 10.5, 10.5, 21.1, 47.4, 13.2, 13.2, 18.4, 26.3, 28.9, 39.5, 42.1, 15.8, 13.5, 16.2, 10.8, 8.1, 27.8, 100.0, 94.4, 10.8, 10.8, 15.8, 7.9, 27.0, 83.8, 78.4, 18.9, 10.5, 7.9, 5.3, 39.5, 42.1, 2.6, 10.8, 8.1, 100.0, 2.7, 5.4, 15.8, 15.8, 10.5, 15.8, 34.2, 36.8, 57.9, 79.0, 65.8, 75.7, 91.9, 94.6]}}}}, "granLabels": {"monthly": "Evolução mensal", "weekly": "Evolução semanal (por semana ISO)", "daily": "Evolução diária (últimos 54 dias à volta de hoje)"}, "labelHoje": "2026", "labelPrior": "2025 (fechado)"};
+      var data = {"granularities": {"monthly": {"categories": ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"], "metrics": {"rn": {"label": "Room Nights", "suffix": "", "hoje": [202, 308, 371, 647, 641, 590, 774, 974, 625, 633, 474, 250], "prior": [163, 207, 417, 591, 608, 584, 795, 1049, 684, 729, 356, 370]}, "receita": {"label": "Receita", "suffix": "€", "hoje": [34737, 36531, 58853, 138549, 113288, 166893, 294733, 430294, 196306, 161884, 75665, 55334], "prior": [28450, 33429, 55335, 128106, 151052, 141417, 262725, 428605, 178231, 132979, 48457, 81160]}, "pct": {"label": "Ocupação", "suffix": "%", "hoje": [18.1, 30.4, 31.7, 57.6, 54.8, 53.1, 65.9, 83.7, 55.6, 55.0, 45.7, 21.4], "prior": [15.7, 20.4, 37.7, 55.0, 52.1, 51.8, 68.6, 89.5, 60.8, 62.2, 31.5, 34.9]}}}, "weekly": {"categories": ["S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S12", "S13", "S14", "S15", "S16", "S17", "S18", "S19", "S20", "S21", "S22", "S23", "S24", "S25", "S26", "S27", "S28", "S29", "S30", "S31", "S32", "S33", "S34", "S35", "S36", "S37", "S38", "S39", "S40", "S41", "S42", "S43", "S44", "S45", "S46", "S47", "S48", "S49", "S50", "S51", "S52", "S53"], "metrics": {"rn": {"label": "Room Nights", "suffix": "", "hoje": [61, 29, 28, 47, 48, 63, 65, 96, 78, 56, 101, 69, 88, 224, 185, 74, 130, 172, 155, 123, 157, 120, 163, 148, 88, 171, 103, 154, 161, 223, 219, 245, 247, 248, 158, 147, 173, 130, 151, 147, 201, 135, 103, 95, 92, 57, 187, 115, 61, 41, 31, 34, 92], "prior": [70, 40, 19, 16, 30, 54, 60, 48, 55, 134, 95, 115, 42, 83, 94, 167, 195, 151, 120, 111, 124, 163, 84, 171, 158, 147, 89, 153, 189, 235, 219, 260, 253, 249, 206, 222, 143, 170, 129, 116, 181, 188, 179, 127, 104, 50, 69, 72, 92, 76, 19, 95, 122]}, "receita": {"label": "Receita", "suffix": "€", "hoje": [16247, 1976, 4682, 5774, 7330, 4074, 10365, 13176, 8130, 7348, 11541, 11397, 15588, 55101, 43687, 14505, 21169, 35212, 23484, 27858, 20195, 23121, 45324, 37663, 21554, 57326, 35726, 50448, 62408, 85664, 94174, 104839, 111585, 106045, 73919, 53763, 58819, 36294, 45036, 33506, 60808, 30324, 25512, 21257, 18863, 11646, 30270, 11487, 7336, 6022, 4471, 7866, 31155], "prior": [15488, 7067, 2197, 1583, 4135, 8023, 8881, 7793, 11832, 25878, 8084, 7044, 7988, 10919, 16790, 44392, 44146, 38045, 23033, 40087, 40704, 22261, 21327, 37801, 37964, 38118, 23112, 46193, 59575, 84858, 83096, 113825, 102602, 95832, 81963, 65496, 37888, 41825, 32614, 20196, 30774, 33425, 35830, 23231, 9523, 7203, 9979, 14812, 12271, 12730, 3230, 21362, 34919]}, "pct": {"label": "Ocupação", "suffix": "%", "hoje": [43.8, 10.9, 10.5, 19.2, 19.0, 25.0, 24.9, 38.1, 31.3, 21.1, 38.6, 26.0, 33.1, 84.5, 72.8, 28.2, 48.9, 64.7, 58.3, 47.0, 60.1, 45.1, 61.3, 55.6, 36.9, 66.1, 38.9, 57.9, 60.9, 83.8, 84.3, 92.8, 92.9, 93.9, 60.7, 56.8, 65.5, 49.7, 57.5, 55.9, 76.0, 55.1, 38.7, 37.1, 41.0, 22.8, 76.3, 46.0, 23.1, 16.1, 11.7, 12.8, 60.5], "prior": [59.1, 15.4, 7.3, 6.2, 11.9, 21.8, 23.9, 18.4, 21.6, 56.1, 37.8, 44.2, 16.1, 34.8, 37.8, 67.4, 76.5, 57.7, 45.9, 41.7, 46.6, 61.6, 31.9, 65.6, 59.4, 55.9, 34.5, 59.4, 71.4, 89.7, 83.6, 98.1, 95.9, 93.6, 77.4, 83.5, 56.9, 64.0, 48.5, 45.1, 68.0, 70.7, 67.3, 47.7, 39.1, 18.8, 25.9, 27.5, 35.8, 28.9, 20.8, 35.7, 82.0]}}}, "daily": {"categories": ["09/11", "10/11", "11/11", "12/11", "13/11", "14/11", "15/11", "16/11", "17/11", "18/11", "19/11", "20/11", "21/11", "22/11", "23/11", "24/11", "25/11", "26/11", "27/11", "28/11", "29/11", "30/11", "01/12", "02/12", "03/12", "04/12", "05/12", "06/12", "07/12", "08/12", "09/12", "10/12", "11/12", "12/12", "13/12", "14/12", "15/12", "16/12", "17/12", "18/12", "19/12", "20/12", "21/12", "22/12", "23/12", "24/12", "25/12", "26/12", "27/12", "28/12", "29/12", "30/12", "31/12"], "metrics": {"rn": {"label": "Room Nights", "suffix": "", "hoje": [8, 6, 10, 5, 7, 8, 13, 25, 34, 32, 32, 27, 21, 16, 16, 19, 18, 20, 12, 18, 12, 9, 1, 2, 3, 13, 18, 15, 14, 5, 4, 3, 4, 7, 4, 4, 11, 1, 0, 4, 5, 6, 5, 1, 0, 10, 4, 6, 8, 21, 19, 24, 28], "prior": [10, 3, 3, 4, 4, 8, 18, 5, 5, 7, 10, 11, 15, 16, 6, 5, 6, 4, 3, 10, 38, 34, 4, 4, 6, 3, 10, 31, 29, 7, 4, 3, 2, 15, 16, 1, 4, 3, 2, 1, 2, 6, 6, 4, 6, 13, 14, 22, 30, 25, 28, 34, 35]}, "receita": {"label": "Receita", "suffix": "€", "hoje": [1709, 1096, 1896, 914, 1427, 1537, 3067, 6173, 6010, 6633, 6315, 3273, 1478, 388, 245, 570, 560, 1148, 2174, 3855, 2936, 1515, 58, 114, 41, 1213, 2136, 2259, 2380, 837, 254, 254, 806, 1094, 396, 396, 1617, 0, 0, 483, 962, 1013, 991, 227, 0, 2628, 1070, 1401, 1549, 5169, 6105, 9451, 10429], "prior": [1517, 320, 484, 229, 603, 1514, 2536, 1080, 241, 797, 392, 1340, 3278, 2849, 1571, 1729, 1385, -79, 0, 2278, 7927, 3353, 338, 338, 283, 326, 1408, 6225, 4023, 767, 3609, 351, 329, 1582, 2069, 71, 357, 2196, 0, 0, 0, 606, 954, 2055, 1387, 3054, 3297, 4475, 6139, 5229, 7950, 10484, 11255]}, "pct": {"label": "Ocupação", "suffix": "%", "hoje": [21.6, 15.8, 26.3, 14.7, 20.6, 23.5, 37.1, 71.4, 97.1, 91.4, 91.4, 77.1, 60.0, 45.7, 45.7, 54.3, 51.4, 57.1, 34.3, 47.4, 31.6, 23.7, 2.6, 5.3, 7.9, 34.2, 47.4, 40.5, 37.8, 13.9, 11.1, 8.3, 11.1, 19.4, 11.1, 11.1, 28.9, 2.6, 0.0, 10.5, 13.2, 15.8, 13.2, 2.6, 0.0, 26.3, 10.5, 15.8, 21.1, 55.3, 50.0, 63.2, 73.7], "prior": [26.3, 7.9, 7.9, 10.5, 10.5, 21.1, 47.4, 13.2, 13.2, 18.4, 26.3, 28.9, 39.5, 42.1, 15.8, 13.5, 16.2, 10.8, 8.1, 27.8, 100.0, 94.4, 10.8, 10.8, 15.8, 7.9, 27.0, 83.8, 78.4, 18.9, 10.5, 7.9, 5.3, 39.5, 42.1, 2.6, 10.8, 8.1, 100.0, 2.7, 5.4, 15.8, 15.8, 10.5, 15.8, 34.2, 36.8, 57.9, 79.0, 65.8, 75.7, 91.9, 94.6]}}}}, "granLabels": {"monthly": "Evolução mensal", "weekly": "Evolução semanal (por semana ISO)", "daily": "Evolução diária (últimos 53 dias à volta de hoje)"}, "labelHoje": "2026", "labelPrior": "2025 (fechado)"};
       var granTitles = {monthly:'Evolução mensal', weekly:'Evolução semanal (por semana ISO)', daily:'Evolução diária (à volta de hoje)'};
       var curGran = 'monthly';
       function fmt(suffix){
@@ -1596,16 +1584,16 @@ window.CraveiralCharts = (function(){
 <td class="mono">48.457€</td>
 <td class="mono">+118</td>
 <td class="mono">+27.209€</td></tr><tr><td>Dezembro</td>
-<td class="mono">246</td>
 <td class="mono">249</td>
-<td class="mono">+3</td>
-<td class="mono">21,3%</td>
-<td class="mono">54.654€</td>
-<td class="mono">219,49€</td>
+<td class="mono">250</td>
+<td class="mono">+1</td>
+<td class="mono">21,4%</td>
+<td class="mono">55.334€</td>
+<td class="mono">221,34€</td>
 <td class="mono">370</td>
 <td class="mono">81.160€</td>
-<td class="mono">-121</td>
-<td class="mono">-26.506€</td></tr>
+<td class="mono">-120</td>
+<td class="mono">-25.826€</td></tr>
         </tbody>
       </table>
     </div>
@@ -2785,22 +2773,22 @@ window.CraveiralCharts = (function(){
 <td class="mono">15</td><td class="mono">41%</td><td class="mono">2.259€</td>
 <td class="mono">15</td><td class="mono">41%</td><td class="mono">2.259€</td>
 <td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">07/12</td><td>seg</td>
-<td class="mono">16</td><td class="mono">42%</td><td class="mono">2.308€</td>
 <td class="mono">14</td><td class="mono">38%</td><td class="mono">2.380€</td>
-<td class="mono">-2</td><td class="mono">+72€</td></tr><tr><td class="mono">08/12</td><td>ter</td>
-<td class="mono">4</td><td class="mono">11%</td><td class="mono">417€</td>
+<td class="mono">14</td><td class="mono">38%</td><td class="mono">2.380€</td>
+<td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">08/12</td><td>ter</td>
 <td class="mono">5</td><td class="mono">14%</td><td class="mono">417€</td>
-<td class="mono">+1</td><td class="mono">0€</td></tr><tr><td class="mono">09/12</td><td>qua</td>
-<td class="mono">3</td><td class="mono">8%</td><td class="mono">254€</td>
+<td class="mono">5</td><td class="mono">14%</td><td class="mono">837€</td>
+<td class="mono">0</td><td class="mono">+420€</td></tr><tr><td class="mono">09/12</td><td>qua</td>
 <td class="mono">4</td><td class="mono">11%</td><td class="mono">254€</td>
-<td class="mono">+1</td><td class="mono">0€</td></tr><tr><td class="mono">10/12</td><td>qui</td>
+<td class="mono">4</td><td class="mono">11%</td><td class="mono">254€</td>
+<td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">10/12</td><td>qui</td>
 <td class="mono">3</td><td class="mono">8%</td><td class="mono">254€</td>
 <td class="mono">3</td><td class="mono">8%</td><td class="mono">254€</td>
 <td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">11/12</td><td>sex</td>
 <td class="mono">4</td><td class="mono">11%</td><td class="mono">806€</td>
 <td class="mono">4</td><td class="mono">11%</td><td class="mono">806€</td>
 <td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">12/12</td><td>sáb</td>
-<td class="mono">7</td><td class="mono">18%</td><td class="mono">1.094€</td>
+<td class="mono">7</td><td class="mono">19%</td><td class="mono">1.094€</td>
 <td class="mono">7</td><td class="mono">19%</td><td class="mono">1.094€</td>
 <td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">13/12</td><td>dom</td>
 <td class="mono">4</td><td class="mono">11%</td><td class="mono">396€</td>
@@ -2821,9 +2809,9 @@ window.CraveiralCharts = (function(){
 <td class="mono">4</td><td class="mono">11%</td><td class="mono">483€</td>
 <td class="mono">4</td><td class="mono">11%</td><td class="mono">483€</td>
 <td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">19/12</td><td>sáb</td>
-<td class="mono">5</td><td class="mono">13%</td><td class="mono">952€</td>
 <td class="mono">5</td><td class="mono">13%</td><td class="mono">962€</td>
-<td class="mono">0</td><td class="mono">+9€</td></tr><tr><td class="mono">20/12</td><td>dom</td>
+<td class="mono">5</td><td class="mono">13%</td><td class="mono">962€</td>
+<td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">20/12</td><td>dom</td>
 <td class="mono">6</td><td class="mono">16%</td><td class="mono">1.013€</td>
 <td class="mono">6</td><td class="mono">16%</td><td class="mono">1.013€</td>
 <td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">21/12</td><td>seg</td>
@@ -2845,27 +2833,27 @@ window.CraveiralCharts = (function(){
 <td class="mono">6</td><td class="mono">16%</td><td class="mono">1.401€</td>
 <td class="mono">6</td><td class="mono">16%</td><td class="mono">1.401€</td>
 <td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">27/12</td><td>dom</td>
-<td class="mono">7</td><td class="mono">18%</td><td class="mono">1.268€</td>
 <td class="mono">8</td><td class="mono">21%</td><td class="mono">1.549€</td>
-<td class="mono">+1</td><td class="mono">+281€</td></tr><tr><td class="mono">28/12</td><td>seg</td>
-<td class="mono">20</td><td class="mono">53%</td><td class="mono">4.922€</td>
+<td class="mono">8</td><td class="mono">21%</td><td class="mono">1.549€</td>
+<td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">28/12</td><td>seg</td>
 <td class="mono">21</td><td class="mono">55%</td><td class="mono">5.169€</td>
-<td class="mono">+1</td><td class="mono">+248€</td></tr><tr><td class="mono">29/12</td><td>ter</td>
-<td class="mono">18</td><td class="mono">47%</td><td class="mono">5.762€</td>
+<td class="mono">21</td><td class="mono">55%</td><td class="mono">5.169€</td>
+<td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">29/12</td><td>ter</td>
 <td class="mono">19</td><td class="mono">50%</td><td class="mono">6.105€</td>
-<td class="mono">+1</td><td class="mono">+343€</td></tr><tr><td class="mono">30/12</td><td>qua</td>
+<td class="mono">19</td><td class="mono">50%</td><td class="mono">6.105€</td>
+<td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">30/12</td><td>qua</td>
 <td class="mono">24</td><td class="mono">63%</td><td class="mono">9.451€</td>
 <td class="mono">24</td><td class="mono">63%</td><td class="mono">9.451€</td>
 <td class="mono">0</td><td class="mono">0€</td></tr><tr><td class="mono">31/12</td><td>qui</td>
 <td class="mono">27</td><td class="mono">71%</td><td class="mono">10.168€</td>
-<td class="mono">27</td><td class="mono">71%</td><td class="mono">10.168€</td>
-<td class="mono">0</td><td class="mono">0€</td></tr>
+<td class="mono">28</td><td class="mono">74%</td><td class="mono">10.429€</td>
+<td class="mono">+1</td><td class="mono">+261€</td></tr>
               </tbody>
             </table>
           </div>
         </details>
 
-    <p class="footnote">Fonte: relatório "150. Histórico e Previsão" do PMS do Craveiral, recolhido diariamente do Google Drive da propriedade (pasta "RELATÓRIOS DIÁRIOS"). Histórico completo dia a dia desde Outubro de 2024 (768 leituras). Ontem = leitura de 07/12/2026, Hoje = leitura de 08/12/2026. Esta secção é atualizada automaticamente todos os dias.</p>
+    <p class="footnote">Fonte: relatório "150. Histórico e Previsão" do PMS do Craveiral, recolhido diariamente do Google Drive da propriedade (pasta "RELATÓRIOS DIÁRIOS"). Histórico completo dia a dia desde Outubro de 2024 (769 leituras). Ontem = leitura de 08/12/2026, Hoje = leitura de 09/12/2026. Esta secção é atualizada automaticamente todos os dias.</p>
   </section>
 
     <section id="otb">
@@ -3144,7 +3132,7 @@ window.CraveiralCharts = (function(){
       </div>
     </div>
 
-    <p class="footnote">Fontes: perfil público do Craveiral Farmhouse by Belong Staying &amp; Feeling no Booking.com (pontuação, categorias básicas e comentários, atualizados em 30/11/2026, ordenado por "Mais recentes primeiro"; a Extranet de Parceiros continua sem sessão disponível neste browser — tentativa mais recente em 27/10/2026, sem sucesso — por isso as "perguntas bónus", só visíveis com sessão iniciada, mantêm os valores de 21/09/2026, assinalados acima) · Perfil público do Craveiral Farmhouse by Belong Staying &amp; Feeling no Google Maps (pontuação e nº de avaliações atualizados em 30/11/2026, ordenado por "Mais recentes"; esta conta não tem um Google Business Profile associado, pelo que os comentários são os disponíveis publicamente e não geríveis a partir de uma conta própria) · Documento interno "FEEDBACKS" preenchido diariamente pela equipa (separador do mês mais recente com registos, setembro de 2026, atualizado em 24/09/2026 — ainda por reconfirmar). Atualize esta secção quando houver novos destaques.</p>
+    <p class="footnote">Fontes: perfil público do Craveiral Farmhouse by Belong Staying &amp; Feeling no Booking.com (pontuação, categorias básicas e comentários, atualizados em 08/12/2026, ordenado por "Mais recentes primeiro"; a Extranet de Parceiros continua sem sessão disponível neste browser — tentativa mais recente em 27/10/2026, sem sucesso — por isso as "perguntas bónus", só visíveis com sessão iniciada, mantêm os valores de 21/09/2026, assinalados acima) · Perfil público do Craveiral Farmhouse by Belong Staying &amp; Feeling no Google Maps (pontuação e nº de avaliações atualizados em 08/12/2026, ordenado por "Mais recentes"; esta conta não tem um Google Business Profile associado, pelo que os comentários são os disponíveis publicamente e não geríveis a partir de uma conta própria) · Documento interno "FEEDBACKS" preenchido diariamente pela equipa (separador do mês mais recente com registos, setembro de 2026, atualizado em 24/09/2026 — ainda por reconfirmar). Atualize esta secção quando houver novos destaques.</p>
   </section>
 
   <footer>
